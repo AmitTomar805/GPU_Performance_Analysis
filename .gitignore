@@ -1,0 +1,25 @@
+
+# R files
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# Data files (too big for GitHub)
+data/raw/*.csv
+data/processed/*.csv
+*.xlsx
+
+# Keep folders
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Outputs
+outputs/figures/*.png
+outputs/tables/*.csv
+!outputs/figures/.gitkeep
+!outputs/tables/.gitkeep
+
+# System files
+.DS_Store
+
