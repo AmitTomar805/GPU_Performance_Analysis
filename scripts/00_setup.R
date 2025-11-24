@@ -1,26 +1,24 @@
-# 00_setup.R
-# Purpose: Install and load all packages
+# File: scripts/00_setup.R
+# Run this first to install all packages
 
-# List of packages we need
+# Install all required packages
 packages <- c(
-  "tidyverse",   # For data manipulation
-  "here",        # For file paths
-  "janitor",     # For cleaning names
-  "skimr",       # For summaries
-  "corrplot",    # For correlation plots
-  "car",         # For regression
-  "emmeans"      # For ANOVA
+  "tidyverse", "here", "janitor", "skimr", 
+  "corrplot", "car", "emmeans", "knitr", 
+  "kableExtra", "patchwork", "viridis"
 )
 
-# Install function
-install_if_missing <- function(pkg) {
+# Install if missing
+for (pkg in packages) {
   if (!require(pkg, character.only = TRUE)) {
     install.packages(pkg)
-    library(pkg, character.only = TRUE)
   }
 }
 
-# Install all packages
-sapply(packages, install_if_missing)
+# Load all packages
+lapply(packages, library, character.only = TRUE)
 
-cat("✓ All packages ready!\n")
+# Set theme
+theme_set(theme_minimal(base_size = 12))
+
+cat("✓ All packages loaded!\n")

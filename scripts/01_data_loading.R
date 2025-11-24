@@ -1,36 +1,56 @@
-# 01_data_loading.R
-# Purpose: Load the Alibaba dataset
+# File: scripts/01_load_and_explore.R
 
-library(tidyverse)
-library(here)
-
-# First, we need to download the data
-cat("
-==================================
- INSTRUCTIONS TO GET DATA:
-==================================
-1. Go to: https://github.com/alibaba/clusterdata
-2. Find: cluster-trace-gpu-v2025 folder
-3. Download: disaggregated_DLRM_trace.csv
-4. Put it in: data/raw/ folder
-==================================
-")
-
-# Check if file exists
-file_path <- here("data", "raw", "disaggregated_DLRM_trace.csv")
-
-if (!file.exists(file_path)) {
-  stop("Please download the data first and put in data/raw/ folder")
-} else {
-  # Load the data
-  cat("Loading data...\n")
-  data <- read_csv(file_path, show_col_types = FALSE)
-  
-  cat("✓ Data loaded successfully!\n")
-  cat("Rows:", nrow(data), "\n")
-  cat("Columns:", ncol(data), "\n")
-  
-  # Save a sample for testing
-  sample_data <- head(data, 100)
-  write_csv(sample_data, here("data", "processed", "sample_data.csv"))
+# Make sure tidyverse is installed and loaded
+if (!require("tidyverse")) {
+  install.packages("tidyverse")
+  library(tidyverse)
 }
+
+if (!require("here")) {
+  install.packages("here")
+  library(here)
+}
+
+# Load the data
+data_path <- here("data", "raw", "disaggregated_DLRM_trace.csv")
+
+if (!file.exists(data_path)) {
+  stop("
+  Data file not found!
+  Please download disaggregated_DLRM_trace.csv from:
+  https://github.com/alibaba/clusterdata/tree/master/cluster-trace-gpu-v2025
+  And place it in: data/raw/
+  ")
+}
+
+# Load the dataset
+cat("Loading data...\n")
+raw_data <- read.csv(data_path)  # Using base R read.csv instead
+
+# Get basic info about the dataset
+cat("\nDataset Overview:\n")
+cat("Total Instances:", format(nrow(raw_data), big.mark = ","), "\n")
+cat("Number of Variables:", ncol(raw_data), "\n")
+cat("CN Nodes:", sum(raw_data$role == "CN", na.rm = TRUE), "\n")
+cat("HN Nodes:", sum(raw_data$role == "HN", na.rm = TRUE), "\n")
+cat("Unique Applications:", length(unique(raw_data$app_name)), "\n")
+
+# Look at the structure
+cat("\nData Structure:\n")
+str(raw_data)
+
+# Check for missing values
+cat("\nChecking Missing Values:\n")
+missing_counts <- colSums(is.na(raw_data))
+missing_df <- data.frame(
+  Variable = names(missing_counts),
+  Missing = missing_counts,
+  Percent = round(missing_counts/nrow(raw_data)*100, 1)
+)
+missing_df <- missing_df[missing_df$Missing > 0, ]
+print(missing_df)
+
+# Get summary statistics for numerical variables
+cat("\nSummary Statistics:\n")
+summary(raw_data[, c("cpu_request", "memory_request", "disk_request", "rdma_request")])
+
