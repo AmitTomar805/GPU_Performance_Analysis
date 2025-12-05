@@ -1,56 +1,46 @@
-# File: scripts/01_load_and_explore.R
+# INFO 6105 Final Project - Data Loading and Exploration
+# Run after 00_setup.R
 
-# Make sure tidyverse is installed and loaded
-if (!require("tidyverse")) {
-  install.packages("tidyverse")
-  library(tidyverse)
-}
-
-if (!require("here")) {
-  install.packages("here")
-  library(here)
-}
-
-# Load the data
+# Load data
 data_path <- here("data", "raw", "disaggregated_DLRM_trace.csv")
 
 if (!file.exists(data_path)) {
-  stop("
-  Data file not found!
-  Please download disaggregated_DLRM_trace.csv from:
-  https://github.com/alibaba/clusterdata/tree/master/cluster-trace-gpu-v2025
-  And place it in: data/raw/
-  ")
+  stop("Data file not found! Place disaggregated_DLRM_trace.csv in data/raw/")
 }
 
-# Load the dataset
-cat("Loading data...\n")
-raw_data <- read.csv(data_path)  # Using base R read.csv instead
+raw_data <- read.csv(data_path)
 
-# Get basic info about the dataset
-cat("\nDataset Overview:\n")
+# Quick overview
+cat("Dataset Overview\n")
+cat("================\n")
 cat("Total Instances:", format(nrow(raw_data), big.mark = ","), "\n")
-cat("Number of Variables:", ncol(raw_data), "\n")
-cat("CN Nodes:", sum(raw_data$role == "CN", na.rm = TRUE), "\n")
-cat("HN Nodes:", sum(raw_data$role == "HN", na.rm = TRUE), "\n")
-cat("Unique Applications:", length(unique(raw_data$app_name)), "\n")
+cat("Variables:", ncol(raw_data), "\n")
+cat("CN Nodes:", sum(raw_data$role == "CN"), "\n")
+cat("HN Nodes:", sum(raw_data$role == "HN"), "\n")
+cat("Unique Apps:", length(unique(raw_data$app_name)), "\n\n")
 
-# Look at the structure
-cat("\nData Structure:\n")
+# Check structure
+cat("Variable Types:\n")
 str(raw_data)
 
-# Check for missing values
-cat("\nChecking Missing Values:\n")
-missing_counts <- colSums(is.na(raw_data))
+# Missing values summary
+cat("\nMissing Values:\n")
+missing <- colSums(is.na(raw_data))
+missing_pct <- round(missing / nrow(raw_data) * 100, 1)
 missing_df <- data.frame(
-  Variable = names(missing_counts),
-  Missing = missing_counts,
-  Percent = round(missing_counts/nrow(raw_data)*100, 1)
+  Variable = names(missing),
+  Count = missing,
+  Percent = missing_pct
 )
-missing_df <- missing_df[missing_df$Missing > 0, ]
-print(missing_df)
+print(missing_df[missing_df$Count > 0, ])
 
-# Get summary statistics for numerical variables
-cat("\nSummary Statistics:\n")
+# Summary stats for key numeric variables
+cat("\nKey Variable Summary:\n")
 summary(raw_data[, c("cpu_request", "memory_request", "disk_request", "rdma_request")])
 
+# Check response variable distributions (important for transformations)
+cat("\nResponse Variable Distributions:\n")
+cat("Scheduling Latency will be calculated from: scheduled_time - creation_time\n")
+cat("Lifespan will be calculated from: deletion_time - scheduled_time\n")
+
+cat("\n✓ Data loaded successfully as 'raw_data'\n")

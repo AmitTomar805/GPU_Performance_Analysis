@@ -1,24 +1,35 @@
-# File: scripts/00_setup.R
-# Run this first to install all packages
+# INFO 6105 Final Project - Setup Script
+# Run this first before any other analysis
 
-# Install all required packages
+rm(list = ls())
+
+# Core packages we actually need
 packages <- c(
-  "tidyverse", "here", "janitor", "skimr", 
-  "corrplot", "car", "emmeans", "knitr", 
-  "kableExtra", "patchwork", "viridis"
+  "tidyverse", "here",
+  "car", "emmeans", "broom",
+  "corrplot", "patchwork", "scales"
 )
 
-# Install if missing
+# Install missing packages and load all
 for (pkg in packages) {
-  if (!require(pkg, character.only = TRUE)) {
-    install.packages(pkg)
+  if (!require(pkg, character.only = TRUE, quietly = TRUE)) {
+    install.packages(pkg, dependencies = TRUE)
+    library(pkg, character.only = TRUE)
   }
 }
 
-# Load all packages
-lapply(packages, library, character.only = TRUE)
+# Install multcomp without problematic dependencies
+if (!require("multcomp", quietly = TRUE)) {
+  install.packages("multcomp", dependencies = FALSE)
+  library(multcomp)
+}
 
-# Set theme
+# Global settings
 theme_set(theme_minimal(base_size = 12))
+options(digits = 4, scipen = 999, dplyr.summarise.inform = FALSE)
 
-cat("✓ All packages loaded!\n")
+# Color palette for plots
+project_colors <- c("#2E86AB", "#A23B72", "#F18F01", "#C73E1D")
+
+cat("Setup complete!\n")
+cat("R Version:", R.version.string, "\n")
